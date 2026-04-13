@@ -1,0 +1,35 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+
+cap = cv2.VideoCapture('/content/WhatsApp Video 2026-04-10 at 10.14.23 PM.mp4')
+
+lower_red = np.array([20, 20, 100])
+upper_red = np.array([100, 100, 255])
+
+while (cap.isOpened()):
+    ret, frame = cap.read()
+    
+    if not ret:
+        break
+
+    frame = cv2.resize(frame, (540, 380), interpolation=cv2.INTER_CUBIC)
+    
+    frame = frame[40:270, 65:460]
+    
+    mask = cv2.inRange(frame, lower_red, upper_red)
+
+    ccnt, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+    if len(ccnt) > 0:
+  
+        rim_cnt = max(ccnt, key=cv2.contourArea)
+        cv2.drawContours(frame, [rim_cnt], -1, (0, 255, 0), 2)
+    
+    cv2_imshow(frame)
+
+    if cv2.waitKey(25) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()
